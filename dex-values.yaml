@@ -1,0 +1,45 @@
+config:
+  # Replace <MASTER_PUBLIC_IP> with your master node's public IP
+  issuer: https://auth.<MASTER_PUBLIC_IP>.nip.io
+  storage:
+    type: kubernetes
+    config:
+      inCluster: true
+  web:
+    http: 0.0.0.0:5556
+  connectors:
+  - type: google
+    id: google
+    name: Google
+    config:
+      # Replace with your Google OAuth Client ID
+      clientID: "<GOOGLE_CLIENT_ID>"
+      # Replace with your Google OAuth Client Secret
+      clientSecret: "<GOOGLE_CLIENT_SECRET>"
+      redirectURI: https://auth.<MASTER_PUBLIC_IP>.nip.io/callback
+  staticClients:
+  - id: argocd-client
+    redirectURIs:
+    - 'https://argocd.<MASTER_PUBLIC_IP>.nip.io/auth/callback'
+    name: 'ArgoCD'
+    secret: argocd-secret-key
+  - id: harbor-client
+    redirectURIs:
+    - 'https://harbor.<MASTER_PUBLIC_IP>.nip.io/c/oidc/callback'
+    name: 'Harbor'
+    secret: harbor-secret-key
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  hosts:
+    - host: auth.<MASTER_PUBLIC_IP>.nip.io
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
+  tls:
+    - secretName: dex-tls
+      hosts:
+        - auth.<MASTER_PUBLIC_IP>.nip.io

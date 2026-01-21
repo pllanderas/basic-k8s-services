@@ -1,0 +1,10 @@
+controller:
+  hostNetwork: true
+  service:
+    type: ClusterIP
+  kind: DaemonSet
+  admissionWebhooks:
+    enabled: false
+  nodeSelector:
+    # Replace with your master node hostname
+    kubernetes.io/hostname: "<MASTER_HOSTNAME>"

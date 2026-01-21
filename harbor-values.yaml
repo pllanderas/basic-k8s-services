@@ -1,0 +1,46 @@
+expose:
+  type: ingress
+  tls:
+    enabled: true
+    secretName: harbor-tls
+  ingress:
+    hosts:
+      # Replace <MASTER_PUBLIC_IP> with your master node's public IP
+      core: harbor.<MASTER_PUBLIC_IP>.nip.io
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+
+externalURL: https://harbor.<MASTER_PUBLIC_IP>.nip.io
+
+nodeSelector:
+  # Replace with your worker node hostname
+  kubernetes.io/hostname: <WORKER_HOSTNAME>
+
+# Replace with a strong password for the Harbor admin user
+harborAdminPassword: "<HARBOR_ADMIN_PASSWORD>"
+
+auth:
+  mode: oidc_auth
+  oidc:
+    name: "dex"
+    endpoint: "https://auth.<MASTER_PUBLIC_IP>.nip.io"
+    clientID: "harbor-client"
+    clientSecret: "harbor-secret-key"
+    scope: "openid,profile,email"
+    usernameClaim: "email"
+    verify_cert: true
+
+persistence:
+  enabled: true
+  resourcePolicy: "keep"
+  persistentVolumeClaim:
+    registry:
+      size: 20Gi
+    database:
+      size: 1Gi
+    redis:
+      size: 1Gi
+    trivy:
+      size: 5Gi
